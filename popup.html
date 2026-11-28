@@ -1,158 +1,266 @@
-<!DOCTYPE html>
-<html>
+﻿<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>Unwanted Add's Blocker</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ad Blocker</title>
+    <script src="popup.js" defer></script>
     <style>
       :root {
-        --primary-color: #2196F3;
-        --success-color: #4CAF50;
-        --error-color: #f44336;
-        --text-color: #333;
-        --bg-color: #fff;
-        --border-radius: 8px;
+        color-scheme: light;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #202a35;
+        background: #f6f7f9;
+        font-synthesis: none;
       }
+
+      * { box-sizing: border-box; }
 
       body {
-        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        --accent: #536173;
+        --tint: #eef1f5;
+        --edge: #dce2e9;
+        width: 352px;
         margin: 0;
-        padding: 16px;
-        width: 280px;
-        background-color: var(--bg-color);
-        color: var(--text-color);
+        padding: 22px;
       }
 
-      .header {
+      body[data-state="on"] {
+        --accent: #147457;
+        --tint: #eaf6ef;
+        --edge: #cde6d7;
+      }
+
+      body[data-state="off"] {
+        --accent: #8a5a16;
+        --tint: #fff5e5;
+        --edge: #eedcbb;
+      }
+
+      .header, .brand, .toggle-row, .footer {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 20px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #eee;
       }
 
-      .header img {
-        width: 32px;
-        height: 32px;
-      }
+      .header { margin-bottom: 24px; }
+      .brand { gap: 10px; }
+      .brand img { width: 28px; height: 28px; }
 
-      .header h1 {
+      h1 {
         margin: 0;
-        font-size: 18px;
-        font-weight: 600;
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.3px;
       }
 
-      .main-content {
-        background: #f8f9fa;
-        border-radius: var(--border-radius);
-        padding: 16px;
+      .tagline {
+        margin: 3px 0 0;
+        color: #647080;
+        font-size: 12px;
       }
 
-      .toggle-container {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 12px;
+      .status-card {
+        padding: 24px 20px;
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        background: var(--tint);
+        text-align: center;
       }
 
-      .toggle-label {
-        font-size: 14px;
-        font-weight: 500;
+      .status-icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 18px;
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        color: var(--accent);
+        background: #fff;
       }
 
-      .switch {
-        position: relative;
-        display: inline-block;
-        width: 44px;
-        height: 24px;
-      }
+      .status-icon svg { width: 30px; height: 30px; }
+      .icon-check, .icon-pause { display: none; }
+      [data-state="on"] .icon-check { display: block; }
+      [data-state="off"] .icon-pause { display: block; }
 
-      .switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-      }
-
-      .slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: #ccc;
-        transition: 0.3s;
-        border-radius: 24px;
-      }
-
-      .slider:before {
-        position: absolute;
-        content: "";
-        height: 18px;
-        width: 18px;
-        left: 3px;
-        bottom: 3px;
-        background-color: white;
-        transition: 0.3s;
-        border-radius: 50%;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      }
-
-      input:checked + .slider {
-        background-color: var(--success-color);
-      }
-
-      input:checked + .slider:before {
-        transform: translateX(20px);
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
       }
 
       #status-text {
         margin: 0;
-        font-size: 13px;
-        padding: 8px 12px;
-        border-radius: var(--border-radius);
-        background: rgba(0,0,0,0.05);
-        display: inline-block;
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.25;
+        letter-spacing: -0.6px;
       }
 
-      .status-on {
-        color: var(--success-color);
-        background: rgba(76, 175, 80, 0.1);
+      #status-detail {
+        min-height: 36px;
+        margin: 9px 0 0;
+        color: #536173;
+        font-size: 12px;
+        line-height: 18px;
       }
 
-      .status-off {
-        color: var(--error-color);
-        background: rgba(244, 67, 54, 0.1);
+      .toggle-row {
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 14px;
+        padding: 16px;
+        border: 1px solid #e1e5eb;
+        border-radius: 14px;
+        background: #fff;
+        cursor: pointer;
       }
+
+      .toggle-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .toggle-hint {
+        display: block;
+        margin-top: 4px;
+        color: #647080;
+        font-size: 12px;
+      }
+
+      .switch {
+        position: relative;
+        flex: 0 0 46px;
+        height: 28px;
+      }
+
+      .switch input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .slider {
+        position: absolute;
+        inset: 0;
+        border-radius: 28px;
+        background: #778191;
+        transition: background-color 140ms ease;
+      }
+
+      .slider::before {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px #202a3526;
+        content: "";
+        transition: transform 140ms ease;
+      }
+
+      input:checked + .slider { background: #147457; }
+      input:checked + .slider::before { transform: translateX(18px); }
+      input:focus-visible + .slider { outline: 3px solid #275fba; outline-offset: 4px; }
+      input:disabled { cursor: not-allowed; }
+      input[aria-disabled="true"] { cursor: wait; }
+      input:disabled + .slider { opacity: 0.5; }
+
+      .error {
+        margin: 12px 0 0;
+        color: #a12d36;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .reload-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 16px 2px 20px;
+        color: #647080;
+        font-size: 11px;
+        line-height: 17px;
+      }
+
+      .reload-note svg { flex: 0 0 14px; height: 14px; margin-top: 2px; }
 
       .footer {
-        margin-top: 16px;
-        font-size: 12px;
-        color: #666;
-        text-align: center;
+        justify-content: space-between;
+        padding-top: 14px;
+        border-top: 1px solid #e1e5eb;
+        color: #647080;
+        font-size: 11px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slider, .slider::before { transition: none; }
       }
     </style>
   </head>
-  <body>
-    <div class="header">
-      <img src="./assets/adblock_icon_48.png" alt="Ad Blocker Icon">
-      <h1>Ad Blocker</h1>
-    </div>
-
-    <div class="main-content">
-      <div class="toggle-container">
-        <span class="toggle-label">Block Ads</span>
-        <label class="switch">
-          <input type="checkbox" id="toggle-ext">
-          <span class="slider"></span>
-        </label>
+  <body data-state="loading">
+    <header class="header">
+      <div class="brand">
+        <img src="./assets/adblock_icon_48.png" width="28" height="28" alt="">
+        <div>
+          <h1>Ad Blocker</h1>
+          <p class="tagline">A little less noise.</p>
+        </div>
       </div>
-      <p id="status-text"></p>
-    </div>
+    </header>
 
-    <div class="footer">
-      Version 1.0.0
-    </div>
+    <main>
+      <section class="status-card" aria-labelledby="status-text">
+        <div class="status-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 4.5 6v5.5c0 4.2 3.1 7.5 7.5 9.5 4.4-2 7.5-5.3 7.5-9.5V6L12 3Z"/>
+            <path class="icon-check" d="m8.5 12 2.2 2.2 4.8-4.8"/>
+            <path class="icon-pause" d="M10 9v6m4-6v6"/>
+          </svg>
+        </div>
+        <p class="eyebrow">Your browsing, simplified</p>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <h2 id="status-text">Checking settings...</h2>
+          <p id="status-detail">Getting your ad blocking preferences.</p>
+        </div>
+      </section>
 
-    <script src="popup.js"></script>
+      <label class="toggle-row" for="toggle-ext">
+        <span>
+          <span class="toggle-label" id="toggle-label">Block ads</span>
+          <span class="toggle-hint" id="toggle-hint">Applies across your tabs</span>
+        </span>
+        <span class="switch">
+          <input type="checkbox" id="toggle-ext" role="switch" aria-labelledby="toggle-label" aria-describedby="toggle-hint" disabled>
+          <span class="slider" aria-hidden="true"></span>
+        </span>
+      </label>
+      <p class="error" id="error-text" role="alert" hidden></p>
+
+      <p class="reload-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 7v5h-5M4 17v-5h5"/>
+          <path d="M6.1 6a8 8 0 0 1 13.5 5M4.4 13a8 8 0 0 0 13.5 5"/>
+        </svg>
+        <span>After pausing, reload a page to bring back removed content.</span>
+      </p>
+    </main>
+
+    <footer class="footer">
+      <span>Less clutter. More focus.</span>
+      <span id="version"></span>
+    </footer>
   </body>
 </html>
